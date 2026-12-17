@@ -50,8 +50,8 @@ class StoryConfig {
   /// The user wants no sensitive story shown (the app's Protection, say).
   final bool Function()? safeOnly;
 
-  /// The user muted the person [id]: their stories go last and a viewer doesn't run on into them.
-  final bool Function(String id)? muted;
+  /// The user muted the person [uid] ([StoryReel.uid]): their stories go last and a viewer doesn't run on into them.
+  final bool Function(String uid)? muted;
 
   /// Told when [muted] may have changed; the order changes, nothing is read again.
   final Listenable? mutedChanges;

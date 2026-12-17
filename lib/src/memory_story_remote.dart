@@ -19,7 +19,7 @@ class MemoryStoryRemote implements StoryRemote {
     for (final person in people)
       if (others[person.uid]?.where((item) => !safeOnly || !item.sensitive).toList() case final items?
           when items.isNotEmpty)
-        StoryReel(id: person.id, name: person.name, avatar: person.avatar, items: items),
+        StoryReel(id: person.id, uid: person.uid, name: person.name, avatar: person.avatar, items: items),
   ];
 
   @override

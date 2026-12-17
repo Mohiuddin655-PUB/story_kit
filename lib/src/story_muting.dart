@@ -11,7 +11,7 @@ mixin StoryMuting on ChangeNotifier {
     if (reel.mine) return false;
     final muted = Stories.config.muted;
     if (muted == null) return false;
-    return muted(reel.id);
+    return muted(reel.uid);
   }
 
   /// Every one of [reel]'s stories seen.

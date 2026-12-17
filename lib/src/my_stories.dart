@@ -38,7 +38,7 @@ class MyStories extends ChangeNotifier with StoryEnding {
     final now = DateTime.now();
     final live = _items.where((item) => item.liveAt(now)).toList();
     if (live.isEmpty) return null;
-    return StoryReel(id: 'mine', name: '', avatar: avatar, items: live, mine: true);
+    return StoryReel(id: 'mine', uid: '', name: '', avatar: avatar, items: live, mine: true);
   }
 
   List<StoryItem> _live() => _items;

@@ -28,7 +28,7 @@ Stories.init(StoryConfig(
   remote: myRemote,                       // StoryRemote
   changes: versions, version: () => versions.stories,
   safety: protection, safeOnly: () => protection.on,
-  muted: (id) => settings.storiesMuted(id), mutedChanges: settings,
+  muted: (uid) => settings.storiesMuted(uid), mutedChanges: settings,
   avatar: () => me.avatar, avatarChanges: me,
   videoFolder: () async => Directory('${(await cacheDir()).path}/stories').create(recursive: true),
   download: (uri, file) => http.download(uri, file),
