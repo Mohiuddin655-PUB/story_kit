@@ -1,0 +1,14 @@
+name: story_kit
+description: "Stories, as on Messenger, for any app and any backend: the people's live stories (unseen first), what the user has seen, their own stories posted at once and taken back if refused, live updates when a version moves, sensitive ones kept from a user who wants only safe ones or revealed on asking, videos fetched ahead, and a viewer that follows deletions while open (Stories.i, StoriesBuilder, StoryViewerController). No external package: the backend is the app's, behind StoryRemote."
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
