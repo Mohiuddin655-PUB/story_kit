@@ -13,6 +13,13 @@ Stories, as on Messenger, for any app and any backend. No external package.
   and follows deletions while open: the bar goes, the next one shows, else the next person's, else it closes.
 - `StoryVideos` fetches videos ahead to `videoFolder` with `download`, once each, keeping `limits.keptVideos`.
 - Every backend call is guarded: a throw goes to `onError` and counts as nothing came.
+- `filter` (a `StoryFilterDelegate`) checks everything the user sends before it goes: `photo` and `video` for a new
+  story, `text` for a reply. Each answers a `StoryVerdict`: `allow`, `sensitive` (goes marked sensitive), `held` (the
+  delegate keeps it until its receiver allows it) or `block`. A check that throws sends nothing.
+- Posting, replying, reacting and deleting answer a `StoryOutcome`: `done`, `held`, `blocked` or `failed`.
+- A story's model: id, kind, src, postedAt, expiresAt (the backend's; else `lifetime` after posting), length, width
+  and height (a photo's measured as it is shared, a video's from `StoryPick`), sensitive. A story leaves its row the
+  moment it ends.
 
 ```dart
 Stories.init(StoryConfig(
@@ -24,6 +31,7 @@ Stories.init(StoryConfig(
   download: (uri, file) => http.download(uri, file),
   onEvent: (event) => analytics.log(event.action.name),
   onError: (error, stack, where) => crashes.record(error, stack, where),
+  filter: MyFilter(),                     // extends StoryFilterDelegate
 ));
 
 Stories.i.follow(myPeople);   // signed in, inbox open
@@ -31,7 +39,7 @@ Stories.i.follow(null);       // signed out: everything forgotten
 
 StoriesBuilder(builder: (context, stories, child) => Row(children: [for (final reel in stories.reels) Ring(reel)]));
 final viewer = StoryViewerController(reels: Stories.i.all, start: 0);
-await Stories.i.mine.post(pick, length);
+final outcome = await Stories.i.mine.post(StoryPick(kind: StoryKind.video, src: uri, length: length, width: w, height: h));
 ```
 
 `MemoryStoryRemote` stands in for a backend in tests and demos.

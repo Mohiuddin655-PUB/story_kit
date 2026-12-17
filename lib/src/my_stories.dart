@@ -3,15 +3,20 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'stories.dart';
+import 'story_ending.dart';
 import 'story_event.dart';
+import 'story_checks.dart';
 import 'story_item.dart';
+import 'story_measure.dart';
+import 'story_outcome.dart';
 import 'story_pick.dart';
 import 'story_reel.dart';
+import 'story_verdict.dart';
 import 'story_view.dart';
 
 /// The user's own stories: their avatar, the stories they have up, which are still being shared, who saw each, and
-/// sharing a new one. A new one shows at once, marked as being shared, and goes again if it couldn't be.
-class MyStories extends ChangeNotifier {
+/// sharing a new one. A new one shows at once, marked as being shared, and goes again if it couldn't be or was refused.
+class MyStories extends ChangeNotifier with StoryEnding {
   var _items = <StoryItem>[];
   final _posting = <String>{};
   final _viewers = <String, List<StoryView>>{};
@@ -36,6 +41,8 @@ class MyStories extends ChangeNotifier {
     return StoryReel(id: 'mine', name: '', avatar: avatar, items: live, mine: true);
   }
 
+  List<StoryItem> _live() => _items;
+
   /// Some of the user's stories are still being shared.
   bool get posting => _posting.isNotEmpty;
 
@@ -51,6 +58,7 @@ class MyStories extends ChangeNotifier {
       return;
     }
     changes?.removeListener(notifyListeners);
+    stopEnds();
     _items = [];
     _posting.clear();
     _viewers.clear();
@@ -64,26 +72,51 @@ class MyStories extends ChangeNotifier {
     final items = await config.guard(config.remote.mine, const <StoryItem>[], 'mine');
     if (round != _round) return;
     _items = items;
+    watchEnds(_live);
     notifyListeners();
   }
 
-  /// [pick] shared as a story ([length]: a video's; [tags]: for [StoryConfig.onEvent]); false when it couldn't be, and
-  /// it is gone again.
-  Future<bool> post(StoryPick pick, Duration length, {Map<String, Object> tags = const {}}) async {
+  /// [pick] shared as a story ([tags]: for [StoryConfig.onEvent]): shown at once, marked as being shared, while it is
+  /// sized, checked by [StoryConfig.filter] and sent; gone again unless [StoryOutcome.done].
+  Future<StoryOutcome> post(StoryPick pick, {Map<String, Object> tags = const {}}) async {
     final round = _round;
-    final config = Stories.config;
     final id = 'mine_${DateTime.now().microsecondsSinceEpoch}';
-    final item = StoryItem(id: id, kind: pick.kind, src: pick.src, postedAt: DateTime.now(), length: length);
-    _items = [..._items, item];
+    final shown = _itemOf(id, pick, DateTime.now());
+    _items = [..._items, shown];
+    watchEnds(_live);
     _posting.add(id);
     notifyListeners();
-    final posted = await config.guard(() => config.remote.post(item), false, 'post');
-    config.onEvent?.call(StoryEvent(StoryAction.post, kind: pick.kind, done: posted, tags: tags));
-    if (round != _round) return posted;
+    final outcome = await _send(shown, pick);
+    Stories.config.onEvent?.call(StoryEvent(StoryAction.post, kind: pick.kind, outcome: outcome, tags: tags));
+    if (round != _round) return outcome;
     _posting.remove(id);
-    if (!posted) _items = _items.where((kept) => kept.id != id).toList();
+    if (!outcome.ok) _items = _items.where((kept) => kept.id != id).toList();
     notifyListeners();
-    return posted;
+    return outcome;
+  }
+
+  static StoryItem _itemOf(String id, StoryPick pick, DateTime at, {bool sensitive = false}) => StoryItem(
+    id: id,
+    kind: pick.kind,
+    src: pick.src,
+    postedAt: at,
+    length: pick.length,
+    width: pick.width,
+    height: pick.height,
+    sensitive: sensitive,
+  );
+
+  Future<StoryOutcome> _send(StoryItem shown, StoryPick pick) async {
+    final config = Stories.config;
+    final sized = await config.guard<StoryPick?>(() => StoryMeasure.sized(pick), null, 'measure');
+    if (sized == null) return StoryOutcome.failed;
+    final verdict = await StoryChecks.post(sized);
+    if (verdict == null) return StoryOutcome.failed;
+    if (verdict == StoryVerdict.block || verdict == StoryVerdict.held) return StoryOutcome.blocked;
+    final item = _itemOf(shown.id, sized, shown.postedAt, sensitive: verdict == StoryVerdict.sensitive);
+    _items = [for (final kept in _items) kept.id == item.id ? item : kept];
+    final posted = await config.guard(() => config.remote.post(item), false, 'post');
+    return posted ? StoryOutcome.done : StoryOutcome.failed;
   }
 
   /// Who has seen [item], the latest first; null while that is first being read. Once the last reading is older than
@@ -116,7 +149,7 @@ class MyStories extends ChangeNotifier {
     _items = _items.where((kept) => kept.id != item.id).toList();
     notifyListeners();
     final deleted = await config.guard(() => config.remote.delete(item.id), false, 'delete');
-    config.onEvent?.call(StoryEvent(StoryAction.delete, kind: item.kind, done: deleted));
+    config.onEvent?.call(StoryEvent(StoryAction.delete, kind: item.kind, outcome: deleted ? StoryOutcome.done : StoryOutcome.failed));
     if (round != _round || deleted) return deleted;
     _items = before;
     notifyListeners();

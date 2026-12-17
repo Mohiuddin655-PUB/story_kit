@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'my_stories.dart';
 import 'story_actions.dart';
 import 'story_config.dart';
+import 'story_ending.dart';
 import 'story_event.dart';
 import 'story_item.dart';
 import 'story_limits.dart';
@@ -17,7 +18,7 @@ import 'story_reels.dart';
 /// The people's live stories, unseen ones first, and which the user has seen; the user's own ([mine]); and the
 /// sensitive ones they chose to see. It follows [StoryPeople]: someone new, or gone, reads the stories again, as do a
 /// new version ([StoryConfig.version]), a change of [StoryConfig.safeOnly] and links about to end.
-class Stories extends ChangeNotifier with StoryNaming, StoryActions {
+class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding {
   Stories._();
 
   /// The one instance.
@@ -148,6 +149,7 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions {
     final linksFresh = config.limits.linksFresh;
     if (linksFresh != null) _fresh = Timer(linksFresh, reload);
     loaded = safe ? storyReelsSafe(reels) : reels;
+    watchEnds(_items);
     _seen.addAll(seen);
     notifyListeners();
     // Names that came in while the stories were read are taken too.
@@ -155,6 +157,8 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions {
     rename(latest);
     unawaited(nameUnnamed(latest));
   }
+
+  List<StoryItem> _items() => [for (final reel in loaded) ...reel.items];
 
   void _versionHeard() {
     final heard = Stories.config.version?.call();
@@ -181,6 +185,7 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions {
     config.changes?.removeListener(_versionHeard);
     config.safety?.removeListener(_safetyHeard);
     _fresh?.cancel();
+    stopEnds();
     mine.follow(false);
   }
 

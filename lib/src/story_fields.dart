@@ -12,9 +12,18 @@ abstract final class StoryFields {
   /// When it was posted, in milliseconds since the epoch.
   static const postedAt = 'postedAt';
 
+  /// When it ends, in milliseconds since the epoch; left out, [StoryLimits.lifetime] after [postedAt].
+  static const expiresAt = 'expiresAt';
+
   /// A video's length in milliseconds.
   static const length = 'length';
 
-  /// Found sensitive (adult) on its poster's phone.
+  /// Its width in pixels as it shows; left out or zero while not known.
+  static const width = 'width';
+
+  /// Its height in pixels as it shows; left out or zero while not known.
+  static const height = 'height';
+
+  /// Found sensitive (adult) by its poster's filter.
   static const sensitive = 'sensitive';
 }

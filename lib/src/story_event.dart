@@ -1,4 +1,5 @@
 import 'story_kind.dart';
+import 'story_outcome.dart';
 
 /// What the user did with stories, for the app's analytics.
 enum StoryAction {
@@ -24,7 +25,7 @@ enum StoryAction {
 /// One [StoryAction], with what is known of it.
 class StoryEvent {
   /// See each field.
-  const StoryEvent(this.action, {this.kind, this.done, this.emoji, this.tags = const {}});
+  const StoryEvent(this.action, {this.kind, this.outcome, this.emoji, this.tags = const {}});
 
   /// What was done.
   final StoryAction action;
@@ -32,8 +33,8 @@ class StoryEvent {
   /// The story's kind, when it is known.
   final StoryKind? kind;
 
-  /// Whether the backend took it; null when nothing was asked of it.
-  final bool? done;
+  /// How it ended; null when nothing was asked of the backend.
+  final StoryOutcome? outcome;
 
   /// A reaction's emoji.
   final String? emoji;

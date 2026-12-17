@@ -3,6 +3,7 @@ import 'dart:io' show Directory, File;
 import 'package:flutter/foundation.dart';
 
 import 'story_event.dart';
+import 'story_filter_delegate.dart';
 import 'story_limits.dart';
 import 'story_remote.dart';
 
@@ -13,6 +14,7 @@ class StoryConfig {
   const StoryConfig({
     required this.remote,
     this.limits = const StoryLimits(),
+    this.filter = const StoryFilterDelegate(),
     this.changes,
     this.version,
     this.safety,
@@ -30,6 +32,9 @@ class StoryConfig {
 
   /// How long stories last and show, and how much is kept.
   final StoryLimits limits;
+
+  /// What checks a new story and a reply before it goes; the default allows everything.
+  final StoryFilterDelegate filter;
 
   /// Told when [version] may have moved; a new [version] (someone posted or deleted a story) reads the stories again.
   final Listenable? changes;
