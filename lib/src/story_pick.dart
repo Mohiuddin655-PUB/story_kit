@@ -4,7 +4,13 @@ import 'story_kind.dart';
 /// what is known of it.
 class StoryPick {
   /// See each field; what isn't known yet is zero.
-  const StoryPick({required this.kind, required this.src, this.length = Duration.zero, this.width = 0, this.height = 0});
+  const StoryPick({
+    required this.kind,
+    required this.src,
+    this.length = Duration.zero,
+    this.width = 0,
+    this.height = 0,
+  });
 
   /// A photo or a video.
   final StoryKind kind;
@@ -26,6 +32,11 @@ class StoryPick {
   StoryPick at(String src) => StoryPick(kind: kind, src: src, length: length, width: width, height: height);
 
   /// The same with what is now known of it.
-  StoryPick withMedia({Duration? length, int? width, int? height}) =>
-      StoryPick(kind: kind, src: src, length: length ?? this.length, width: width ?? this.width, height: height ?? this.height);
+  StoryPick withMedia({Duration? length, int? width, int? height}) => StoryPick(
+    kind: kind,
+    src: src,
+    length: length ?? this.length,
+    width: width ?? this.width,
+    height: height ?? this.height,
+  );
 }

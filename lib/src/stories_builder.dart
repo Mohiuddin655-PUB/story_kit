@@ -16,5 +16,9 @@ class StoriesBuilder extends StatelessWidget {
   static final _both = Listenable.merge([Stories.i, Stories.i.mine]);
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(listenable: _both, builder: (context, child) => builder(context, Stories.i, child), child: child);
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: _both,
+    builder: (context, child) => builder(context, Stories.i, child),
+    child: child,
+  );
 }

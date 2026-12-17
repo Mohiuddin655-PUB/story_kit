@@ -17,7 +17,8 @@ class MemoryStoryRemote implements StoryRemote {
   @override
   Future<List<StoryReel>> reels(List<StoryPerson> people, {bool safeOnly = false}) async => [
     for (final person in people)
-      if (others[person.uid]?.where((item) => !safeOnly || !item.sensitive).toList() case final items? when items.isNotEmpty)
+      if (others[person.uid]?.where((item) => !safeOnly || !item.sensitive).toList() case final items?
+          when items.isNotEmpty)
         StoryReel(id: person.id, name: person.name, avatar: person.avatar, items: items),
   ];
 

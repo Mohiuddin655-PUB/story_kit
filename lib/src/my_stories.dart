@@ -149,7 +149,9 @@ class MyStories extends ChangeNotifier with StoryEnding {
     _items = _items.where((kept) => kept.id != item.id).toList();
     notifyListeners();
     final deleted = await config.guard(() => config.remote.delete(item.id), false, 'delete');
-    config.onEvent?.call(StoryEvent(StoryAction.delete, kind: item.kind, outcome: deleted ? StoryOutcome.done : StoryOutcome.failed));
+    config.onEvent?.call(
+      StoryEvent(StoryAction.delete, kind: item.kind, outcome: deleted ? StoryOutcome.done : StoryOutcome.failed),
+    );
     if (round != _round || deleted) return deleted;
     _items = before;
     notifyListeners();

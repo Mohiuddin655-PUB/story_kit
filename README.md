@@ -11,6 +11,8 @@ Stories, as on Messenger, for any app and any backend. No external package.
 - Sensitive stories: left out when `safeOnly`, else `StoryViewerController.veiled` until the user asks and confirms.
 - `StoryViewerController` plays everyone's bars (a long video as parts), starts each person at their first unseen,
   and follows deletions while open: the bar goes, the next one shows, else the next person's, else it closes.
+- Muted people (`muted` + `mutedChanges`): their stories stay, after everyone else's (`Stories.i.isMuted`), and the
+  viewer doesn't run on into them from someone else's.
 - `StoryVideos` fetches videos ahead to `videoFolder` with `download`, once each, keeping `limits.keptVideos`.
 - Every backend call is guarded: a throw goes to `onError` and counts as nothing came.
 - `filter` (a `StoryFilterDelegate`) checks everything the user sends before it goes: `photo` and `video` for a new
@@ -26,6 +28,7 @@ Stories.init(StoryConfig(
   remote: myRemote,                       // StoryRemote
   changes: versions, version: () => versions.stories,
   safety: protection, safeOnly: () => protection.on,
+  muted: (id) => settings.storiesMuted(id), mutedChanges: settings,
   avatar: () => me.avatar, avatarChanges: me,
   videoFolder: () async => Directory('${(await cacheDir()).path}/stories').create(recursive: true),
   download: (uri, file) => http.download(uri, file),

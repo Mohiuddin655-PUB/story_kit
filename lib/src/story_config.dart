@@ -19,6 +19,8 @@ class StoryConfig {
     this.version,
     this.safety,
     this.safeOnly,
+    this.muted,
+    this.mutedChanges,
     this.avatar,
     this.avatarChanges,
     this.videoFolder,
@@ -47,6 +49,12 @@ class StoryConfig {
 
   /// The user wants no sensitive story shown (the app's Protection, say).
   final bool Function()? safeOnly;
+
+  /// The user muted the person [id]: their stories go last and a viewer doesn't run on into them.
+  final bool Function(String id)? muted;
+
+  /// Told when [muted] may have changed; the order changes, nothing is read again.
+  final Listenable? mutedChanges;
 
   /// The user's own avatar, for their own reel.
   final String Function()? avatar;

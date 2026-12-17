@@ -10,7 +10,8 @@ import 'story_veiling.dart';
 /// Where the stories viewer is: whose stories ([reel]) and which bar of theirs ([part]), held or not, and done once the
 /// last one has played or it was closed. Each person's stories start at the first one not seen yet, and a person swiped
 /// away from and back to picks up where they were left. A story deleted while the viewer is open ([source] changed,
-/// [fresh] without it) leaves it at once. Left out, [isSeen], [onSeen], [source] and [fresh] are [Stories.i]'s.
+/// [fresh] without it) leaves it at once. It doesn't run on into a muted person's stories ([isMuted]) unless it
+/// started on one. Left out, [isSeen], [onSeen], [isMuted], [source] and [fresh] are [Stories.i]'s.
 class StoryViewerController extends ChangeNotifier with StoryVeiling {
   /// [start]: the person shown first.
   StoryViewerController({
@@ -18,14 +19,17 @@ class StoryViewerController extends ChangeNotifier with StoryVeiling {
     required int start,
     bool Function(StoryItem)? isSeen,
     ValueChanged<StoryItem>? onSeen,
+    bool Function(StoryReel)? isMuted,
     Listenable? source,
     List<StoryReel> Function()? fresh,
   }) : _reel = start,
        isSeen = isSeen ?? Stories.i.isSeen,
        onSeen = onSeen ?? Stories.i.markSeen,
+       isMuted = isMuted ?? Stories.i.isMuted,
        _source = source ?? Listenable.merge([Stories.i, Stories.i.mine]),
        _fresh = fresh ?? (() => Stories.i.all) {
     _part = _firstUnseen(start);
+    _fromMuted = this.isMuted(_reels[start]);
     _source.addListener(_sourceChanged);
   }
 
@@ -46,6 +50,12 @@ class StoryViewerController extends ChangeNotifier with StoryVeiling {
 
   /// A story shown: it is seen.
   final ValueChanged<StoryItem> onSeen;
+
+  /// The person is muted.
+  final bool Function(StoryReel) isMuted;
+
+  /// Opened on a muted person: it runs on through the muted too.
+  late final bool _fromMuted;
 
   int _reel;
   int _part = 0;
@@ -94,9 +104,15 @@ class StoryViewerController extends ChangeNotifier with StoryVeiling {
   /// The next bar, the next person's stories after the last one, or done after everyone's.
   void next() {
     if (_part < current.parts.length - 1) return _show(_reel, _part + 1);
-    if (_reel < reels.length - 1) return _showReel(_reel + 1);
+    if (_runsOnTo(_reel + 1)) return _showReel(_reel + 1);
     _done = true;
     notifyListeners();
+  }
+
+  /// [reel] is there and may come next by itself: not muted, unless the viewer started on a muted one.
+  bool _runsOnTo(int reel) {
+    if (reel >= reels.length) return false;
+    return _fromMuted || !isMuted(reels[reel]);
   }
 
   /// The bar before, the person before's stories from their start, or the first bar again.
@@ -159,7 +175,9 @@ class StoryViewerController extends ChangeNotifier with StoryVeiling {
     if (next.isNotEmpty) return _place(at, next.first);
     // The user's own last one gone, earlier ones left: the one before it shows.
     if (parts.isNotEmpty && left[at].mine) return _place(at, parts.length - 1);
-    final person = nextPeople.map((id) => left.indexWhere((reel) => reel.id == id)).where((i) => i >= 0);
+    final person = nextPeople
+        .map((id) => left.indexWhere((reel) => reel.id == id))
+        .where((i) => i >= 0 && _runsOnTo(i));
     if (person.isEmpty) return close();
     final first = _firstUnseen(person.first);
     _place(person.first, first);

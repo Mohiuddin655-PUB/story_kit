@@ -9,6 +9,7 @@ import 'story_ending.dart';
 import 'story_event.dart';
 import 'story_item.dart';
 import 'story_limits.dart';
+import 'story_muting.dart';
 import 'story_naming.dart';
 import 'story_people.dart';
 import 'story_person.dart';
@@ -16,9 +17,9 @@ import 'story_reel.dart';
 import 'story_reels.dart';
 
 /// The people's live stories, unseen ones first, and which the user has seen; the user's own ([mine]); and the
-/// sensitive ones they chose to see. It follows [StoryPeople]: someone new, or gone, reads the stories again, as do a
+/// sensitive ones they chose to see; the muted last. It follows [StoryPeople]: someone new, or gone, reads the stories again, as do a
 /// new version ([StoryConfig.version]), a change of [StoryConfig.safeOnly] and links about to end.
-class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding {
+class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding, StoryMuting {
   Stories._();
 
   /// The one instance.
@@ -68,6 +69,7 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding
     people.addListener(_peopleChanged);
     config.changes?.addListener(_versionHeard);
     config.safety?.addListener(_safetyHeard);
+    listenMutes();
     mine.follow(true);
     _peopleChanged();
   }
@@ -78,14 +80,14 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding
     follow(null);
   }
 
-  /// Everyone's live stories, those with one not seen yet first, else in the people's order.
+  /// Everyone's live stories, those with one not seen yet first, the muted last, else in the people's order.
   List<StoryReel> get reels {
     final now = DateTime.now();
     final live = [
       for (final reel in loaded)
         if (reel.items.any((item) => item.liveAt(now))) reel,
     ];
-    return [...live.where((reel) => !seenAll(reel)), ...live.where(seenAll)];
+    return ordered(live);
   }
 
   /// The user's own reel, if any, then [reels]: what a viewer opened on them shows.
@@ -105,7 +107,7 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding
   /// Seen by the user.
   bool isSeen(StoryItem item) => _seen.contains(item.id);
 
-  /// Every one of [reel]'s stories seen.
+  @override
   bool seenAll(StoryReel reel) => reel.items.every(isSeen);
 
   /// [item] on the screen: seen from now on.
@@ -184,6 +186,7 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding
     people.removeListener(_peopleChanged);
     config.changes?.removeListener(_versionHeard);
     config.safety?.removeListener(_safetyHeard);
+    stopMutes();
     _fresh?.cancel();
     stopEnds();
     mine.follow(false);

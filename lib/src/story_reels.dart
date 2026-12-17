@@ -12,7 +12,9 @@ StoryReel storyReelNamed(StoryReel reel, StoryPerson? person) {
 List<StoryReel> storyReelsSafe(List<StoryReel> reels) => [
   for (final reel in reels)
     if (reel.items.any((item) => !item.sensitive))
-      reel.items.every((item) => !item.sensitive) ? reel : reel.copyWith(items: [...reel.items.where((item) => !item.sensitive)]),
+      reel.items.every((item) => !item.sensitive)
+          ? reel
+          : reel.copyWith(items: [...reel.items.where((item) => !item.sensitive)]),
 ];
 
 /// [reels] without the stories [fresh] no longer has (deleted by their owner, or run out), in the same order; a person
