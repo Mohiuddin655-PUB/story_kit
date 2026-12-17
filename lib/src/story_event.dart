@@ -20,6 +20,12 @@ enum StoryAction {
 
   /// Chose to see a sensitive one.
   reveal,
+
+  /// Hid their own from someone.
+  hide,
+
+  /// Showed their own to someone again.
+  unhide,
 }
 
 /// One [StoryAction], with what is known of it.

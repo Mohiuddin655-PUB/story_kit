@@ -13,6 +13,8 @@ Stories, as on Messenger, for any app and any backend. No external package.
   and follows deletions while open: the bar goes, the next one shows, else the next person's, else it closes.
 - Muted people (`muted` + `mutedChanges`): their stories stay, after everyone else's (`Stories.i.isMuted`), and the
   viewer doesn't run on into them from someone else's.
+- `Stories.i.hiding` keeps who the user's stories are hidden from (`remote.hiddenFrom` / `hideFrom`): a change shows at
+  once and goes back if refused; the backend leaves the user's stories out for them.
 - `StoryVideos` fetches videos ahead to `videoFolder` with `download`, once each, keeping `limits.keptVideos`.
 - Every backend call is guarded: a throw goes to `onError` and counts as nothing came.
 - `filter` (a `StoryFilterDelegate`) checks everything the user sends before it goes: `photo` and `video` for a new

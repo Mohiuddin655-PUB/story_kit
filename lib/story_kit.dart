@@ -11,6 +11,7 @@ export 'src/story_config.dart';
 export 'src/story_event.dart';
 export 'src/story_fields.dart';
 export 'src/story_filter_delegate.dart';
+export 'src/story_hiding.dart';
 export 'src/story_item.dart';
 export 'src/story_kind.dart';
 export 'src/story_limits.dart';

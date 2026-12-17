@@ -13,6 +13,7 @@ class MemoryStoryRemote implements StoryRemote {
   final Map<String, List<StoryItem>> others;
   final _mine = <StoryItem>[];
   final _seen = <String>{};
+  final _hidden = <String>{};
 
   @override
   Future<List<StoryReel>> reels(List<StoryPerson> people, {bool safeOnly = false}) async => [
@@ -51,4 +52,13 @@ class MemoryStoryRemote implements StoryRemote {
 
   @override
   Future<bool> reply(String reelId, String itemId, String text) async => true;
+
+  @override
+  Future<Set<String>> hiddenFrom() async => {..._hidden};
+
+  @override
+  Future<bool> hideFrom(String uid, bool hidden) async {
+    hidden ? _hidden.add(uid) : _hidden.remove(uid);
+    return true;
+  }
 }

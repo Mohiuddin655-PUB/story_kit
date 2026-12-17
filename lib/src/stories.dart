@@ -8,6 +8,7 @@ import 'story_config.dart';
 import 'story_ending.dart';
 import 'story_event.dart';
 import 'story_item.dart';
+import 'story_hiding.dart';
 import 'story_limits.dart';
 import 'story_muting.dart';
 import 'story_naming.dart';
@@ -43,6 +44,9 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding
   /// The user's own stories.
   final mine = MyStories();
 
+  /// Who the user's stories are hidden from.
+  final hiding = StoryHiding();
+
   @override
   List<StoryReel> loaded = [];
   final _seen = <String>{};
@@ -71,6 +75,7 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding
     config.safety?.addListener(_safetyHeard);
     listenMutes();
     mine.follow(true);
+    hiding.follow(true);
     _peopleChanged();
   }
 
@@ -190,6 +195,7 @@ class Stories extends ChangeNotifier with StoryNaming, StoryActions, StoryEnding
     _fresh?.cancel();
     stopEnds();
     mine.follow(false);
+    hiding.follow(false);
   }
 
   void _forget() {

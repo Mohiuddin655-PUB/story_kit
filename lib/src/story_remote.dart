@@ -31,6 +31,12 @@ abstract interface class StoryRemote {
   /// [emoji] sent to whoever posted story [itemId] of [reelId]; false when it couldn't be.
   Future<bool> react(String reelId, String itemId, String emoji);
 
+  /// The uids the user's stories are hidden from.
+  Future<Set<String>> hiddenFrom();
+
+  /// The user's stories hidden from [uid], or shown to them again ([hidden] false); false when it couldn't be.
+  Future<bool> hideFrom(String uid, bool hidden);
+
   /// [text] sent as a reply to whoever posted story [itemId] of [reelId]; false when it couldn't be.
   Future<bool> reply(String reelId, String itemId, String text);
 }
